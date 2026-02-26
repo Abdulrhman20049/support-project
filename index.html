@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PriHub - Support platform for individuals with cognitive disabilities">
+    <title>منصة الإدراك - دعم ذوي الإعاقات الإدراكية</title>
+    <link rel="stylesheet" href="stylesheet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script src="https://unpkg.com/typed.js@2.0.15/dist/typed.umd.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <!-- Initialize Firebase -->
+    <script>
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCxQAl4zP1NUgswxOZRvNT0sMW2J_DwI6E",
+            authDomain: "prihub-8196c.firebaseapp.com",
+            projectId: "prihub-8196c",
+            storageBucket: "prihub-8196c.appspot.com",
+            messagingSenderId: "746365105856",
+            appId: "1:746365105856:web:9f74924c4180a549aedf25",
+            measurementId: "G-XXEFNFZ5WJ"
+        };
+
+        // Initialize Firebase
+        try {
+            const app = firebase.initializeApp(firebaseConfig);
+            console.log('Firebase initialized successfully');
+        } catch (error) {
+            console.error('Firebase initialization error:', error.message);
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/open-dyslexic@0.0.1/open-dyslexic.min.css">
+</head>
+<body>
+    <!-- Skip to main content link for accessibility -->
+    <a href="#main-content" class="skip-link">تخطي إلى المحتوى الرئيسي</a>
+
+    <header class="header">
+        <nav class="navbar" role="navigation" aria-label="Main navigation">
+            <div class="nav-container">
+                <div class="nav-links">
+                    <a href="#home" style="--i:1"><i class="fas fa-home"></i>الرئيسية</a>
+                    <a href="#about" style="--i:2"><i class="fas fa-info-circle"></i>من نحن</a>
+                    <a href="#conditions" style="--i:3"><i class="fas fa-brain"></i>الحالات</a>
+                    <a href="#support" style="--i:4"><i class="fas fa-hands-helping"></i>الدعم</a>
+                    <a href="#resources" style="--i:5"><i class="fas fa-book"></i>المصادر</a>
+                    <a href="#contact" style="--i:6"><i class="fas fa-envelope"></i>اتصل بنا</a>
+                </div>
+                <div class="auth-buttons">
+                    <button type="button" class="login-btn" onclick="showLoginModal()" style="--i:7">
+                        <i class="fas fa-sign-in-alt"></i>تسجيل الدخول
+                    </button>
+                    <button type="button" class="signup-btn" onclick="showSignupModal()" style="--i:8">
+                        <i class="fas fa-user-plus"></i>انشاء حساب
+                    </button>
+                </div>
+                <button class="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+                    <i class="fas fa-bars menu-icon"></i>
+                    <i class="fas fa-times close-icon"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+    <!-- Breadcrumb Bar -->
+    <nav class="breadcrumb-bar" aria-label="Breadcrumb" style="background:#f6f6e9;padding:8px 5%;font-size:15px;">
+      <span id="breadcrumb-path">الرئيسية</span>
+    </nav>
+    
+ <!-- Login Modal -->
+ <div id="loginModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModals()">&times;</span>
+        <h2>تسجيل</h2>
+        <div class="social-login">
+            <button class="social-btn google" onclick="handleSocialLogin('google')">
+                <i class="fab fa-google"></i> Continue with Google
+            </button>
+            <button class="social-btn facebook" onclick="handleSocialLogin('facebook')">
+                <i class="fab fa-facebook-f"></i> Continue with Facebook
+            </button>
+            <button class="social-btn github" onclick="handleSocialLogin('github')">
+                <i class="fab fa-github"></i> Continue with GitHub
+            </button>
+        </div>
+        <div class="divider">
+            <span>or</span>
+        </div>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="loginEmail"></label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" required>
+                <a href="#" class="forgot-password" onclick="showForgotPassword()">Forgot Password?</a>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="submit-btn">تسجيل</button>
+            </div>
+            <p class="form-footer">
+            لا تملك حساب <a href="#" onclick="switchToSignup()">انشاء حساب</a>
+            </p>
+        </form>
+    </div>
+</div>
+<!-- Signup Modal -->
+<div id="signupModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModals()">&times;</span>
+        <h2>Sign Up</h2>
+        <form id="signupForm" onsubmit="handleSignup(event)">
+            <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" required placeholder="Enter your first name">
+            </div>
+            <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" required placeholder="Enter your last name">
+            </div>
+            <div class="form-group">
+                <label for="signupEmail">Email</label>
+                <input type="email" id="signupEmail" required placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label for="signupPassword">Password</label>
+                <input type="password" id="signupPassword" required placeholder="Enter your password">
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" required placeholder="Confirm your password">
+            </div>
+            <div class="form-group">
+                <button type="submit" class="submit-btn">Sign Up</button>
+            </div>
+            <p class="form-footer">
+                Already have an account? <a href="#" onclick="switchToLogin()">Login</a>
+            </p>
+        </form>
+    </div>
+</div>
+<!-- Forgot Password Modal -->
+<div id="forgotPasswordModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModals()">&times;</span>
+        <h2>Reset Password</h2>
+        <p class="modal-description">Enter your email address and we'll send you instructions to reset your password.</p>
+        <form id="forgotPasswordForm" onsubmit="handleForgotPassword(event)">
+            <div class="form-group">
+                <label for="resetEmail">Email</label>
+                <input type="email" id="resetEmail" required>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="submit-btn">Send Reset Link</button>
+            </div>
+            <p class="form-footer">
+                Remember your password? <a href="#" onclick="switchToLogin()">Login</a>
+            </p>
+        </form>
+    </div>
+</div>
+    <section class="home"id="home">
+         <div class="home-content">
+              <h2>اهلا بك في منصة ادراك لذوى صعوبات التعلم </h2>
+              <h1>منصة متخصصة فى مجال المكتبات والمعلومات </h1>
+              <h4>نحن نقدم <span class="text"></span></h4>
+              <br>منصة متخصصة فى مجال المكتبات والمعلومات.</br>
+                <div class="cta-buttons">
+                    <a href="#support"class="btn-box primary">الحصول علي الدعم </a>
+                    <a href="#resources"class="btn-box secondary">المصادر</a>
+                </div>
+            </div>
+         </div>
+      </div>     
+    <span class="home-imgHover"></span>
+    </section>
+
+    <section class="about" id="about">
+         <div class="about-content">
+              <img src="https://img.freepik.com/free-vector/parkinson-disease-abstract-concept-vector-illustration-parkinson-cause-treatment-age-depression-problem-disease-symptoms-progressive-nervous-system-disorder-tremor-abstract-metaphor_335657-1560.jpg?semt=ais_hybrid&w=740">
+         </div>
+         <div class="about-text">
+         <h2>حول <span>الإعاقات الإدراكية </span></h2>
+         <p>تؤثر الإعاقات الإدراكية على كيفية تعلم الشخص وتذكره ومعالجته للمعلومات واتخاذه للقرارات. نحن هنا لتقديم الدعم والتفهم والموارد للأفراد والأسر المتأثرة بالإعاقات الإدراكية.</p>
+         <div class="info-card">
+                        <i class='bx bx-brain' style="color:blue"></i>
+                        <h3>الفهم</h3>
+                        <p>تعرف على أنواع مختلفة من الإعاقات الإدراكية وكيف تؤثر على الحياة اليومية. تشمل الإعاقات الإدراكية مجموعة من الحالات التي تؤثر على التفكير والتعلم والذاكرة، والتي يمكن أن تؤثر بشكل كبير على الحياة اليومية.</p>
+                       
+                    </div>
+                    <div class="info-card">
+                        <i class='bx bx-help-circle'style="color:blue"></i>
+                        <h3>الدعم</h3>
+                        <p>يمكنك الحصول على مساعدة متخصصة، والانضمام إلى مجموعات الدعم، والاستفادة من موارد المجتمع. في حال تعرضك لضغوط نفسية، يوفر خط المساعدة 988 للانتحار والأزمات دعمًا سريًا على مدار الساعة طوال أيام الأسبوع عبر الاتصال الهاتفي أو الرسائل النصية أو الدردشة الإلكترونية.</p>
+                    </div>
+                    <div class="info-card">
+                        <i class='bx bx-book-reader'style="color:blue"></i>
+                        <h3>التعليمي</h3>
+                        <p>الموارد التعليمية واستراتيجيات التعلم والتطوير. تحدد استراتيجية التعلم والتطوير الشاملة كيفية قيام المؤسسة بتطوير كوادرها، بما يتماشى مع أهداف العمل ويلبي احتياجات الموظفين التعليمية.
+                        </p>
+                            <div class="info-card">
+                        <i class='bx bx-group'style="color:blue"></i>
+                        <h3>المجتمع</h3>
+                        <p>تواصل مع الآخرين الذين يفهمون تجاربك ويشاركونك إياها. يُعدّ التواصل مع مجتمع، وخاصةً مجتمع يتشارك فيه الأفراد تجارب مماثلة، أمرًا بالغ الأهمية للرفاهية. فهو يعزز الشعور بالانتماء، ويقلل من الشعور بالعزلة.</p>
+                    </div>
+                </div>
+            </div>
+    </section>
+
+    <section>
+         <div class="conditions" id="conditions">
+           <div class="container">
+              <h1 class="sub-title">الحالات <span>الخاصة </span></h1>
+              <div class="services-list">
+              <div>
+             <img src="https://pearlbuckcenter.com/content/uploads/2016/04/intellectual-disability.jpg" alt="Company Logo" style="width:50px; height:50px;color:blue">
+              <h2>صعوبات التعلم</h2>
+              <p>يمكن أن تكون الصعوبات في القراءة أو الكتابة أو الرياضيات أو معالجة المعلومات مؤشرات على صعوبات التعلم، والتي تختلف عن الإعاقات المعرفية.</p>
+                 <a href="https://ebnhaian.com/ar/blog/%D8%B5%D8%B9%D9%88%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%85-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84-%D8%A3%D9%86%D9%88%D8%A7%D8%B9%D9%87%D8%A7-%D9%88%D8%A3%D8%B9/" class="read">المزيد</a>
+            </div>
+            <div>
+             <img src="https://ik.imagekit.io/o8qjepjebt/Screenshot%202025-06-01%20172228.png?updatedAt=1748778774631" alt="Company Logo" style="width:50px; height:50px;color:#0ef">
+              <h2>فرط النشاط </h2>
+              <p>اضطراب نقص الانتباه وفرط النشاط (ADHD) هو حالة عصبية نمائية تتميز بعدم الانتباه وفرط النشاط والاندفاع، والتي يمكن أن تؤثر على الحياة اليومية والأداء وقد تستمر حتى مرحلة البلوغ.  </p>
+                 <a href="https://www.mayoclinic.org/ar/diseases-conditions/adult-adhd/symptoms-causes/syc-20350878" class="read">المزيد</a>
+            </div>
+            <div>
+             <img src="https://www.shutterstock.com/image-vector/infinity-rainbow-symbol-polygonal-style-600nw-2303446797.jpg" style="width:50px; height:50px;color:#0ef">
+              <h2>طيف التوحد</h2>
+              <p>اضطراب طيف التوحد (ASD) هو اضطراب عصبي يتميز بنقص في المهارات الاجتماعية والتواصلية، وسلوكيات نمطية ومتكررة. وتشمل هذه الاختلافات في التفاعل الاجتماعي والتواصل وأنماط السلوك.</p>
+                 <a href="https://www.sehatok.com/%D8%B7%D8%A8/%D8%A3%D8%B9%D8%B1%D8%A7%D8%B6-%D8%A7%D9%84%D8%AA%D9%88%D8%AD%D8%AF-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84-%D9%88%D8%A3%D8%B3%D8%A8%D8%A7%D8%A8%D9%87-%D9%88%D8%B9%D9%84%D8%A7%D8%AC%D9%87?gad_source=1&gad_campaignid=23320597805&gbraid=0AAAAAqj-JmQOsGl35fcVdQezNgTvAXruA&gclid=Cj0KCQiAtfXMBhDzARIsAJ0jp3A4mXrCDaQb3_RyRqs5s-MMAX1MBJpm-lCCQVK5tH1QSUF21pdFaHMaAp_TEALw_wcB" class="read">المزيد</a>
+            </div>
+            <div>
+             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnHmaLFpQ_ngx-1c6UXEAn7JKPvNOnUqkUSQ&s" style="width:50px; height:50px;color:#0ef">
+              <h2>اضطرابات الذاكرة</h2>
+              <p>تشمل اضطرابات الذاكرة ضعف الذاكرة، بما في ذلك مرض الزهايمر والخرف وفقدان الذاكرة. يمكن أن تؤثر هذه الاضطرابات على الذاكرة قصيرة المدى أو طويلة المدى، مما يؤثر على الحياة اليومية والوظائف الإدراكية. ويركز العلاج على تخفيف الأعراض.</p>
+                 <a href="https://www.webteb.com/neurology/diseases/%D9%81%D9%82%D8%AF-%D8%A7%D9%84%D8%B0%D8%A7%D9%83%D8%B1%D8%A9" class="read">Learn More</a>
+            </div>
+                  <div>
+             <img src="https://www.nsedu.org/wp-content/uploads/2023/03/Developmental-Disabilities-Month.jpg" alt="Company Logo" style="width:50px; height:50px;color:#0ef">
+              <h2>اضطرابات النمو</h2>
+              <p>الاضطرابات النمائية هي حالات عصبية تؤثر على نمو الدماغ، مما يؤدي إلى ضعف في مهارات مثل اللغة والتفاعل الاجتماعي أو التعلم. ويمكن أن تؤثر على الأداء اليومي وعادة ما تستمر طوال حياة الشخص.</p>
+                 <a href="https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%85-%D9%88%D8%A7%D9%84%D9%86%D9%85%D9%88/%D8%AA%D8%B9%D8%B1%D9%8A%D9%81-%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%86%D9%85%D9%88" class="read">المزيد</a>
+            </div>
+            <div>
+             <img src="https://www.geetanjalihospital.co.in/img/media/cache/blogs/01/825x408/1010/neuro-blog-banner.jpg" style="width:50px; height:50px;color:#0ef">
+              <h2>الاضطرابات العصبية الإدراكية</h2>
+              <p>تشمل الاضطرابات العصبية الإدراكية تراجعًا في وظائف الدماغ، مما يؤثر على القدرات المعرفية كالذاكرة والانتباه واللغة. وتتراوح هذه الاضطرابات بين الخفيفة والشديدة، وتؤثر على الحياة اليومية والاستقلالية. ومن أكثرها شيوعًا الصرع ومرض الزهايمر والسكتة الدماغية.</p>
+                 <a href="https://mentalhealth.mohp.gov.eg/mental/web/ar/common-geriatric-mental-and-social-disorders" class="read">المزيد</a>
+            </div>
+            <div>
+             <img src="https://www.nctcog.org/getmedia/b4172307-a7e3-4bdb-b7ca-012798fd7f56/Dementia-logo.png" style="width:50px; height:50px;color:#0ef">
+              <h2>الخَرَف</h2>
+              <p>تدهور تدريجي في وظائف الدماغ، يؤدي إلى ضعف الذاكرة والتشوش الذهني وصعوبة التركيز. يتميز الخرف بانخفاض حاد في الوظائف الإدراكية، كالتفكير والاستدلال والتذكر، لدرجة تعيق حياة الشخص اليومية. يصيب الخرف عادةً كبار السن، ولكنه ليس جزءًا طبيعيًا من عملية الشيخوخة.</p>
+                 <a href="https://www.mayoclinic.org/ar/diseases-conditions/dementia/symptoms-causes/syc-20352013" class="read">المزيد</a>
+            </div>
+            <div>
+             <img src="https://thumbs.dreamstime.com/b/art-illustration-354277476.jpg" style="width:50px; height:50px;color:#0ef">
+              <h2>إصابة الدماغ الرضحية</h2>
+              <p>إصابة الدماغ الرضحية (TBI) هي نوع من إصابات الدماغ الناتجة عن ضربة نافذة في الرأس. قد تحدث هذه الإصابة أثناء السقوط، أو حادث سيارة، أو نتيجة ضربة على الرأس، أو التعرض لعرقلة أثناء مباراة كرة قدم، أو بسبب جرح ناتج عن القتال. بعد الإصابة، قد تتضرر الخلايا العصبية في الدماغ.</p>
+                 <a href="https://www.mayoclinic.org/ar/diseases-conditions/traumatic-brain-injury/symptoms-causes/syc-20378557" class="read">المزيد</a>
+            </div>
+           </div>
+
+    <section>
+         <div id="support" id="support">
+              <div class="main-text" id="support">
+              <h2>خدمات <span>الدعم </span></h2>
+
+              <div class="portfolio-content">
+                   <div class="row">
+                        <img src="https://excelsia.edu.au/wp-content/uploads/2021/10/Professional-Development-Counselling-1024x683.jpg">
+                        <div class="layer">
+                        <h5>الاستشارة المهنية</h5>
+                        <p>قد تكون جلسات العلاج الفردية مع معالجين ومستشارين متخصصين مفيدة للأفراد ذوي الإعاقات الذهنية. تهدف هذه الجلسات، التي غالبًا ما تتضمن تقنيات مثل العلاج السلوكي المعرفي، إلى مساعدة الأفراد على تطوير آليات التكيف، وتحسين مهاراتهم الاجتماعية والتواصلية، والتعامل مع السلوكيات الصعبة. كما يمكن للمعالجين تقديم الدعم في مجالات مثل التدريب المهني، والتقنيات المساعدة، والوصول إلى موارد المجتمع. </p>
+                             <a href="#contact"class="great" style="color:aliceblue",margin-bottom:10px;>جدولة الجلسة</a>
+                    </div>
+                    </div>
+                    <div class="row">
+                        <img src="https://media.istockphoto.com/id/1454585686/photo/diversity-mental-health-and-group-therapy-counseling-support-meeting-healthy-conversation-and.jpg?s=612x612&w=0&k=20&c=7-kDTlCiMLzq_MM6yhnv7mZbyB7HWxM1n_JE5EkR9ZE=">
+                        <div class="layer">
+                        <h5>مجموعات الدعم،</h5>
+                        <p>تُعدّ الجلسات الجماعية والمناقشات الموجهة مفيدة للغاية للأفراد ذوي الإعاقات الذهنية، إذ تُتيح لهم فرصًا للتواصل وتنمية المهارات والتفاعل الاجتماعي في بيئة داعمة. وتُوفّر هذه الجلسات، التي يُشرف عليها عادةً معالجون أو متخصصون مُدرّبون، إطارًا مُنظّمًا للأفراد للتعلّم والممارسة وتبادل الخبرات.</p>
+                            <a href="https://www.habaybna.net/specialist/%D8%AC%D9%85%D8%B9%D9%8A%D8%A9-%D8%B3%D9%86%D8%A7-%D9%84%D8%AF%D8%B9%D9%85-%D8%B0%D9%88%D9%8A-%D8%A7%D9%84%D8%A7%D8%AD%D8%AA%D9%8A%D8%A7%D8%AC%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5%D8%A9--444" class="great" style="color:aliceblue">الانضمام</a>
+                    </div>
+                    </div>
+                    <div class="row">
+                        <img src="https://health.ucdavis.edu/media-resources/contenthub/health-news/2022/12/thumbnail/mom-son-down-syndrome-th.jpg">
+                        <div class="layer">
+                        <h5>الدعم التعليمي</h5>
+                        <p>بالنسبة للأفراد ذوي الإعاقات الذهنية، تتضمن استراتيجيات التعلم الفعّالة والتسهيلات التعليمية تقسيم المهام، وتقديم تعليمات واضحة، واستخدام الوسائل البصرية، وضمان بيئة تعليمية داعمة. ينبغي أن تركز التسهيلات على كيفية التعلم، لا على محتواه، لتمكين الطلاب من الوصول إلى المنهج الدراسي بشكل عادل.</p>
+                            <a href="https://praxilabs.com/arabic/blog/the-concept-of-the-teaching-methods-and-teaching-techniques-and-their-most-important-forms-in-the-current-ages/" class="great"style="color:aliceblue">المزيد</a>
+                    </div>
+                    </div>
+              </div>
+         </div>
+         </div>
+    </section><section>
+         <div class="services" id="resources">
+           <div class="container">
+              <h1 class="sub-title">المصادر<span>المساعدة </span></h1>
+              <div class="services-list">
+              <div>
+                   <img src="https://www.deque.com/wp-content/uploads/2019/10/cognitive.png" alt="Company Logo" style="width:50px; height:50px; color:#0ef">
+                    <h2>المواد التعليمية</h2>
+                    <ul>
+                        <li>استراتيجيات التعلم</li>
+                        <li>أساليب الدراسة</li>
+                        <li>أدلة الإقامة</li>
+                        <li>الملصقات والرسوم البيانية</li>
+                        <li>البطاقات التعليمية</li>
+                        <li>واجهات مبسطة</li>
+                        <li>لوحات الصور</li>
+                        <li>النماذج والدعائم</li>
+                        <li>كويزليت – بطاقات تعليمية للتربية الخاصة</li>
+                        <li>موقع Teachers Pay Teachers – ملصقات مجانية للتربية الخاصة</li>
+                    </ul>
+                    <a href="https://fliphtml5.com/ar/templates/flashcard/" class="read" style="color:aliceblue">المزيد</a>
+            </div>
+            
+            <div>
+                    <img src="https://thumbs.dreamstime.com/b/professional-intellectual-disability-icon-inclusive-design-projects-intellectual-disability-icon-related-to-disability-ideal-359446407.jpg" alt="Company Logo" style="width:70px; height:50px;color:#0ef">
+                    <h2>موارد الفيديو</h2>
+                    <ul> 
+                        <li>فيديوهات اليقظة الذهنية للمراهقين</li>
+                        <li>فيديوهات تعليمية</li>
+                        <li>مقابلات الخبراء</li>
+                        <li>قصص النجاح</li>
+                        <li>حملة شهر التوعية بالصحة النفسية</li>
+                        <li>مكتبة فيديوهات</li>
+                        <li>الإعاقة الذهنية</li>
+                        <li>فئات التربية الخاصة</li>
+                        <li>أنشطة اليقظة الذهنية وتعزيز الدماغ</li>
+                        <li>كتب مميزة من أطفال مميزين (SBSK)</li>
+                    </ul>
+                    <a href="https://childmind.org/resources/videos/" class="read" style="color:aliceblue">المزيد</a>
+            </div>
+            <div>
+             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfPMoOpVwSYxgpxG0VeINVso46bbNXDAcuXQ&s" style="width:50px; height:50px;color:#0ef">
+              <h2>لينكات مهمه</h2>
+              <li>https://www.specialolympicsegy.org/</li>
+              <li>https://ar.uni24k.com/u/5554/</li>
+              <li>https://www.w3.org/WAI/fundamentals/accessibility-principles/ar</li>
+              <li>https://adasitecompliance.com/</li>
+              <li>https://a11y.canada.ca/en/</li>
+              <p>لإنشاء محتوى يسهل الوصول إليه للأفراد ذوي الإعاقات الإدراكية، ركّز على استخدام لغة واضحة وموجزة، واستخدم الوسائل البصرية، ووفر فرصًا للتخصيص. قلّل من عوامل التشتيت، وقدّم خيارات تصفية، واضمن تدفقًا منطقيًا للمعلومات. </p>
+              <a href="https://www.specialolympicsegy.org/" class="read" style="color:aliceblue">لمعرفه المزيد</a>
+            </div>
+           </div>
+         </div>
+         </div>
+    </section>
+    <section class="contact" id="contact">
+         <div class="contact-text">
+              <h1>تواصل <span>معنا</span></h1>
+              <h4>البقاء علي اتصال </h4>
+              <p>تبدو هذه مبادرة رائعة! منصة الادراك لذو الاحتياجات الخاصة التي أنشأناها، مُخصصة لإلهام ودعم الأفراد ذوي الإعاقات الذهنية. من المرجح أنها توفر موارد وقصصًا وإرشادات لمساعدة المستخدمين على تجاوز التحديات، مع تعزيز مجتمع داعم ومُمكّن.</p>
+              <div class="contact-list">
+                   <li><i class='bx bxs-envelope'></i>abdo mohamed@gmail.com</li>
+                   <li><i class="bx bxs-phone"></i>01551796796</li>
+                    <li><i class="bx bxs-map"></i>145,beni suef</li>
+              </div>
+           </div>
+           <div class="contact-form">
+              <form id="contactForm" onsubmit="handleContactSubmit(event)">
+                   <input type="text" id="contactName" placeholder="الاسم" required>
+                   <input type="email" id="contactEmail" placeholder="الايميل" required>
+                   <select name="inquiry-type" id="inquiryType" required>
+                       <option value="">حدد نوع الاستعلام</option>
+                       <option value="support">طلب الدعم</option>
+                       <option value="information">طلب المعلومات</option>
+                       <option value="appointment">حجز موعد</option>
+                   </select>
+                   <textarea name="" id="" cols="40" rows="10" placeholder="اكتب رسالتك" required></textarea>
+                   <input type="submit" value="submit" class="send">
+              </form>
+           </div>
+    </section>
+    <div class="last-text">
+         <p>Developed with love by abdo mohamed @2026</p>
+    </div>
+    <a href="#" class="top" onclick="scrollToTop(event)"><i class='bx bx-up-arrow-alt'></i></a>
+     <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#conditions">Conditions</a></li>
+                        <li><a href="#support">Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Emergency Support</h4>
+                    <p>24/7 Crisis Hotline: <a href="tel:988">988</a></p>
+                    <p>Always here to help</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Newsletter</h4>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Enter your email">
+                        <button type="submit">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Prihub. All rights reserved.</p>
+                <p style="font-size:14px;color:#012290f7;">We welcome feedback to improve accessibility. <b>Contact us anytime or use the feedback button.</b></p>
+            </div>
+        </footer>
+        <button id="emergency-support" class="emergency-button">
+            🆘 24/7 Crisis Support
+        </button>
+    <script src="main.js"></script>
+    <script src="chatbot.js"></script>
+    <script src="cognitive-support.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Typing animation
+        var typed = new Typed(".text", {
+            strings: ["Support", "Resources", "Understanding", "Community"],
+            typeSpeed: 100,
+            backSpeed: 100,
+            backDelay: 5000,
+            startDelay: 500,
+            loop: true,
+            showCursor: false,
+            fadeOut: false,
+            autoInsertCss: true,
+            smartBackspace: false
+        });
+
+        // Mobile menu functionality
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const navbar = document.querySelector('.navbar');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            navbar.classList.toggle('active');
+            const isExpanded = navbar.classList.contains('active');
+            mobileMenuBtn.setAttribute('aria-expanded', isExpanded);
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!navbar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                navbar.classList.remove('active');
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Close mobile menu when clicking on a nav link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navbar.classList.remove('active');
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Scroll to top functionality
+        function scrollToTop(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Show/hide scroll-to-top button based on scroll position
+        window.addEventListener('scroll', function() {
+            const topButton = document.querySelector('.top');
+            if (window.scrollY > 300) {
+                topButton.style.opacity = '1';
+                topButton.style.pointerEvents = 'auto';
+            } else {
+                topButton.style.opacity = '0';
+                topButton.style.pointerEvents = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
